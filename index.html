@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Para Sandy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #0a0d17;
+      --bg2: #171b2d;
+      --text: #f9f6f1;
+      --muted: #d0c7ba;
+      --line: rgba(255,255,255,0.18);
+      --gold: #f7c982;
+      --rose: #ff9ab6;
+      --glass: rgba(255,255,255,0.08);
+      --shadow: 0 28px 110px rgba(0,0,0,0.45);
+      --ease: cubic-bezier(.16,1,.3,1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; }
+
+    body {
+      overflow: hidden;
+      font-family: "Manrope", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255,154,182,0.25), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(247,201,130,0.22), transparent 38%),
+        linear-gradient(145deg, var(--bg1), var(--bg2));
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      width: 55vw;
+      height: 55vw;
+      border-radius: 50%;
+      filter: blur(68px);
+      opacity: 0.44;
+      transition: transform 180ms linear;
+    }
+
+    .orb.a {
+      left: -14vw;
+      top: -15vw;
+      background: radial-gradient(circle, rgba(255,154,182,0.55), transparent 70%);
+    }
+
+    .orb.b {
+      right: -15vw;
+      bottom: -15vw;
+      background: radial-gradient(circle, rgba(247,201,130,0.52), transparent 70%);
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.12;
+      background-image:
+        radial-gradient(circle at 20% 28%, rgba(255,255,255,0.5) 0 1px, transparent 1px),
+        radial-gradient(circle at 75% 72%, rgba(255,255,255,0.42) 0 1px, transparent 1px);
+      background-size: 3px 3px, 4px 4px;
+      mix-blend-mode: soft-light;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: linear-gradient(145deg, rgba(9,11,18,0.96), rgba(18,22,37,0.88));
+      transition: opacity 900ms var(--ease), transform 900ms var(--ease);
+    }
+
+    .intro.hide {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .intro-card {
+      width: min(94vw, 760px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.05));
+      box-shadow: var(--shadow);
+      padding: clamp(24px, 4vw, 52px);
+      backdrop-filter: blur(16px);
+    }
+
+    .tag {
+      display: inline-block;
+      border: 1px solid rgba(255,154,182,0.55);
+      border-radius: 999px;
+      color: #ffd9e6;
+      background: rgba(255,154,182,0.15);
+      padding: 7px 12px;
+      font-size: 0.74rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: "Cinzel", serif;
+      font-size: clamp(2.1rem, 5.5vw, 4.1rem);
+      line-height: 1.02;
+      max-width: 13ch;
+      margin-bottom: 14px;
+      text-wrap: balance;
+    }
+
+    .lead {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: clamp(1rem, 2.1vw, 1.18rem);
+      max-width: 48ch;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease), background 220ms var(--ease);
+      padding: 13px 24px;
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #ffe3b4, var(--gold));
+      color: #2b1a00;
+      box-shadow: 0 14px 40px rgba(247,201,130,0.3);
+    }
+
+    .btn-start:hover { transform: translateY(-2px) scale(1.02); }
+
+    .wrap {
+      min-height: 100dvh;
+      position: relative;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(14px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+
+    .card {
+      width: min(95vw, 860px);
+      max-height: min(880px, calc(100dvh - 28px));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(255,255,255,0.05));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(15px);
+      opacity: 0;
+      transform: translateY(24px) scale(.99);
+      transition: opacity 900ms var(--ease), transform 900ms var(--ease);
+      overflow: hidden;
+    }
+
+    .card.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .top {
+      border-bottom: 1px solid var(--line);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(0,0,0,0.2);
+    }
+
+    .body {
+      padding: clamp(22px, 3.4vw, 42px);
+      display: grid;
+      gap: 20px;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .question {
+      font-family: "Cinzel", serif;
+      font-size: clamp(1.95rem, 4.5vw, 3.2rem);
+      line-height: 1.08;
+      min-height: 90px;
+      text-wrap: balance;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .count {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 10px;
+    }
+
+    .box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .num {
+      font-family: "Cinzel", serif;
+      font-size: clamp(1.35rem, 2.8vw, 2rem);
+    }
+
+    .lab {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+
+    .actions {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      min-height: 108px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .yes {
+      background: linear-gradient(135deg, #ffd9ea, var(--rose));
+      color: #2b0514;
+      box-shadow: 0 12px 34px rgba(255,154,182,0.35);
+      z-index: 2;
+    }
+
+    .yes:hover { transform: translateY(-2px) scale(1.03); }
+
+    .no {
+      position: absolute;
+      left: calc(50% + 78px);
+      top: calc(50% - 21px);
+      background: rgba(255,255,255,0.07);
+      border-color: var(--line);
+      color: var(--text);
+      z-index: 1;
+    }
+
+    .letter {
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 700ms var(--ease), transform 700ms var(--ease);
+    }
+
+    .letter.show { opacity: 1; transform: translateY(0); }
+
+    .envelope {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04));
+      box-shadow: 0 14px 40px rgba(0,0,0,0.25);
+      overflow: hidden;
+      padding-top: 42px;
+    }
+
+    .env-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 5;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(0,0,0,0.22);
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 40px;
+      left: 12px;
+      right: 12px;
+      height: 78px;
+      background: linear-gradient(180deg, rgba(255,206,223,0.42), rgba(255,140,178,0.22));
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform 900ms var(--ease), opacity 900ms var(--ease);
+      z-index: 4;
+      border-top: 1px solid rgba(255,255,255,0.25);
+      filter: drop-shadow(0 8px 20px rgba(0,0,0,0.24));
+    }
+
+    .paper {
+      margin: 56px 10px 10px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(28px);
+      transition: max-height 850ms var(--ease), opacity 850ms var(--ease), transform 850ms var(--ease);
+      padding: 0 16px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.07));
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .letter.open .env-flap {
+      transform: rotateX(175deg);
+      opacity: 0.2;
+    }
+
+    .letter.open .paper {
+      max-height: 560px;
+      opacity: 1;
+      transform: translateY(0);
+      padding: 16px;
+    }
+
+    .env-hearts {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 62px;
+      height: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .env-heart {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, 0);
+      color: #ffdce8;
+      text-shadow: 0 0 12px rgba(255,154,182,0.65);
+      animation: riseHeart 1200ms var(--ease) forwards;
+      font-size: 14px;
+    }
+
+    @keyframes riseHeart {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.6);
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), calc(-1 * var(--dy, 130px))) scale(1.45);
+      }
+    }
+
+    .sign {
+      margin-top: 14px;
+      font-family: "Cinzel", serif;
+      letter-spacing: 0.04em;
+      color: #ffe5ef;
+    }
+
+    .game {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      padding: 14px;
+      display: none;
+      gap: 10px;
+    }
+
+    .game.show { display: grid; animation: riseIn 420ms var(--ease); }
+
+    .game-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      font-family: "Cinzel", serif;
+      font-size: clamp(1rem, 2.2vw, 1.28rem);
+    }
+
+    .game-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .game-area {
+      position: relative;
+      height: 220px;
+      border: 1px dashed rgba(255,255,255,0.26);
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, rgba(255,154,182,0.18), transparent 55%);
+    }
+
+    .tap-heart {
+      position: absolute;
+      border: none;
+      background: transparent;
+      color: #ffd7e5;
+      font-size: 28px;
+      cursor: pointer;
+      filter: drop-shadow(0 0 8px rgba(255,154,182,0.6));
+      animation: pulse 800ms ease-in-out infinite;
+      line-height: 1;
+      width: 36px;
+      height: 36px;
+    }
+
+    .game-result {
+      color: #f6ebdd;
+      line-height: 1.5;
+      min-height: 22px;
+    }
+
+    .constellation,
+    .keylock,
+    .secret-final {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      padding: 14px;
+      display: none;
+      gap: 10px;
+    }
+
+    .constellation.show,
+    .keylock.show,
+    .secret-final.show {
+      display: grid;
+      animation: riseIn 420ms var(--ease);
+    }
+
+    .stamp {
+      justify-self: end;
+      border: 2px solid rgba(255,154,182,0.8);
+      color: rgba(255,221,234,0.9);
+      font-family: "Cinzel", serif;
+      letter-spacing: 0.12em;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 8px 14px;
+      transform: rotate(-10deg) scale(0.4);
+      opacity: 0;
+      filter: blur(1px);
+      box-shadow: 0 0 0 rgba(255,154,182,0);
+    }
+
+    .stamp.show {
+      animation: stampIn 650ms var(--ease) forwards;
+    }
+
+    @keyframes stampIn {
+      0% {
+        opacity: 0;
+        transform: rotate(-10deg) scale(0.4);
+        filter: blur(1px);
+      }
+      55% {
+        opacity: 1;
+        transform: rotate(-10deg) scale(1.15);
+      }
+      100% {
+        opacity: 1;
+        transform: rotate(-10deg) scale(1);
+        filter: blur(0);
+        box-shadow: 0 0 16px rgba(255,154,182,0.35);
+      }
+    }
+
+    .constellation-title,
+    .key-title {
+      font-family: "Cinzel", serif;
+      font-size: clamp(1rem, 2.2vw, 1.22rem);
+    }
+
+    .constellation-copy,
+    .key-copy {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .star-map {
+      position: relative;
+      height: 210px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255,255,255,0.26);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(247,201,130,0.15), transparent 28%),
+        radial-gradient(circle at 75% 78%, rgba(255,154,182,0.14), transparent 30%),
+        linear-gradient(160deg, rgba(10,13,23,0.8), rgba(23,27,45,0.7));
+      overflow: hidden;
+    }
+
+    .const-name {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 500ms var(--ease);
+    }
+
+    .const-name.show {
+      opacity: 1;
+    }
+
+    .const-name span {
+      font-family: "Cinzel", serif;
+      font-size: clamp(2rem, 9vw, 4.2rem);
+      letter-spacing: 0.22em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255, 230, 238, 0.9);
+      text-shadow: 0 0 20px rgba(255,154,182,0.35);
+      transform: scale(0.88);
+      opacity: 0;
+    }
+
+    .const-name.show span {
+      opacity: 1;
+      transform: scale(1);
+      animation: constGlow 1400ms ease forwards;
+    }
+
+    @keyframes constGlow {
+      0% {
+        filter: blur(2px);
+      }
+      45% {
+        color: rgba(255, 221, 234, 0.15);
+      }
+      100% {
+        color: rgba(255, 221, 234, 0.35);
+        filter: blur(0);
+      }
+    }
+
+    .star-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .star-lines line {
+      stroke: rgba(255,255,255,0.28);
+      stroke-width: 1.5;
+      stroke-dasharray: 5 6;
+    }
+
+    .star-btn {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: radial-gradient(circle, #fff5da, #f7c982);
+      box-shadow: 0 0 16px rgba(247,201,130,0.8);
+      transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+
+    .star-btn:hover { transform: scale(1.2); }
+
+    .star-btn.on {
+      background: radial-gradient(circle, #ffd9ea, #ff9ab6);
+      box-shadow: 0 0 18px rgba(255,154,182,0.85);
+    }
+
+    .star-msg {
+      min-height: 22px;
+      color: #f7ede2;
+      line-height: 1.5;
+    }
+
+    .key-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .key-input {
+      flex: 1 1 220px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font: inherit;
+      padding: 12px 14px;
+      outline: none;
+    }
+
+    .key-input:focus {
+      border-color: rgba(255,154,182,0.72);
+      box-shadow: 0 0 0 3px rgba(255,154,182,0.15);
+    }
+
+    .key-feedback {
+      min-height: 22px;
+      color: #f6ebdd;
+      line-height: 1.4;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    .prelude {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      padding: 14px;
+      display: none;
+      gap: 12px;
+    }
+
+    .prelude.show {
+      display: grid;
+      animation: riseIn 500ms var(--ease);
+    }
+
+    .pre-title {
+      font-family: "Cinzel", serif;
+      font-size: clamp(1.1rem, 2.3vw, 1.4rem);
+    }
+
+    .pre-copy {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .pre-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 10px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      padding: 12px 10px;
+      cursor: pointer;
+      transition: transform 180ms var(--ease), border-color 180ms var(--ease), background 180ms var(--ease);
+    }
+
+    .pill:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,154,182,0.6);
+      background: rgba(255,154,182,0.15);
+    }
+
+    .trail-heart {
+      position: fixed;
+      font-size: 13px;
+      pointer-events: none;
+      z-index: 15;
+      transform: translate(-50%, -50%);
+      animation: trailFloat 900ms ease-out forwards;
+      filter: drop-shadow(0 0 8px rgba(255,154,182,0.5));
+    }
+
+    @keyframes trailFloat {
+      from { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+      to { opacity: 0; transform: translate(-50%, -150%) scale(1.6); }
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .letter h3 {
+      font-family: "Cinzel", serif;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      margin-bottom: 8px;
+    }
+
+    .letter p {
+      color: #f2e8dd;
+      line-height: 1.68;
+      font-size: clamp(1rem, 2.1vw, 1.1rem);
+    }
+
+    .hero {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transform: scale(1.06);
+      transition: opacity 1s var(--ease), transform 1s var(--ease);
+      font-family: "Cinzel", serif;
+      font-size: clamp(3rem, 14vw, 10rem);
+      letter-spacing: .17em;
+      color: rgba(255,255,255,0.08);
+      text-shadow: 0 0 50px rgba(255,154,182,0.25), 0 0 70px rgba(247,201,130,0.22);
+    }
+
+    .hero.show { opacity: 1; transform: scale(1); }
+
+    @media (max-width: 760px) {
+      .count { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .actions { min-height: 132px; }
+      .no { right: 10px; left: auto; top: calc(50% - 21px); }
+      .btn { padding: 11px 18px; }
+      .pre-options { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 430px) {
+      .intro { padding: 10px; }
+      .intro-card { padding: 18px; border-radius: 18px; }
+      h1 { font-size: clamp(1.72rem, 8vw, 2.4rem); }
+      .lead { font-size: 0.96rem; margin-bottom: 18px; }
+      .wrap {
+        padding:
+          max(8px, env(safe-area-inset-top))
+          max(8px, env(safe-area-inset-right))
+          max(8px, env(safe-area-inset-bottom))
+          max(8px, env(safe-area-inset-left));
+      }
+      .card { width: 100%; max-height: calc(100dvh - 12px); border-radius: 16px; }
+      .top { padding: 10px 12px; font-size: 0.72rem; gap: 6px; }
+      .body { padding: 14px; gap: 14px; }
+      .question { min-height: 72px; font-size: clamp(1.35rem, 7.2vw, 1.9rem); }
+      .sub { font-size: 0.92rem; }
+      .actions { min-height: 120px; }
+      .game-area { height: 180px; }
+      .star-map { height: 180px; }
+      .paper { margin-top: 52px; }
+      .env-flap { height: 66px; }
+    }
+
+    @media (min-width: 1200px) and (max-height: 950px) {
+      .card { max-width: 960px; max-height: calc(100dvh - 36px); }
+      .body { padding: 24px 30px; gap: 16px; }
+      .question { min-height: 74px; font-size: clamp(1.85rem, 3vw, 2.6rem); }
+      .game-area { height: 200px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="orb a" id="orbA"></div>
+    <div class="orb b" id="orbB"></div>
+    <div class="grain"></div>
+  </div>
+
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <section class="intro" id="intro">
+    <article class="intro-card">
+      <span class="tag">Carta privada para Sandy</span>
+      <h1>Para Sandy, mi amor hermoso</h1>
+      <p class="lead">No existe lenguaje que explique lo mucho que te quiero, pero hice esta pagina para que sepas algo simple y verdadero: contigo quiero todo lo bonito de la vida.</p>
+      <button class="btn btn-start" id="startBtn">Abrir mi corazon</button>
+    </article>
+  </section>
+
+  <main class="wrap">
+    <section class="card" id="card" aria-live="polite">
+      <header class="top">
+        <span>LoveOS / Session segura</span>
+        <span id="tz"></span>
+      </header>
+      <div class="body">
+        <h2 class="question" id="question"></h2>
+        <p class="sub" id="subline">Te elegi con calma, con certeza y con un amor que no deja de crecer.</p>
+
+        <section class="count">
+          <article class="box"><div class="num" id="d">--</div><div class="lab">Dias</div></article>
+          <article class="box"><div class="num" id="h">--</div><div class="lab">Horas</div></article>
+          <article class="box"><div class="num" id="m">--</div><div class="lab">Minutos</div></article>
+          <article class="box"><div class="num" id="s">--</div><div class="lab">Segundos</div></article>
+        </section>
+
+        <section class="actions" id="actions">
+          <button class="btn yes" id="yesBtn">Si, con todo mi amor</button>
+          <button class="btn no" id="noBtn">No</button>
+        </section>
+
+        <section class="prelude" id="prelude">
+          <h3 class="pre-title">Un ultimo detalle, Sandy</h3>
+          <p class="pre-copy">Elige como quieres empezar nuestra noche perfecta. Yo me encargo del resto.</p>
+          <div class="pre-options">
+            <button class="pill" data-plan="cena con velas y flores">Cena con velas</button>
+            <button class="pill" data-plan="paseo bajo las estrellas y cafe">Paseo bajo estrellas</button>
+            <button class="pill" data-plan="noche de risas, abrazos y musica">Noche de abrazos</button>
+          </div>
+        </section>
+
+        <section class="letter" id="letter">
+          <h3>Nuestra carta para siempre</h3>
+          <article class="envelope" id="envelope">
+            <div class="env-hearts" id="envHearts" aria-hidden="true"></div>
+            <div class="env-top">Carta abierta en privado</div>
+            <div class="env-flap" aria-hidden="true"></div>
+            <div class="paper" id="paper">
+              <p id="finalText"></p>
+              <p class="sign">Con amor, Emmi</p>
+            </div>
+          </article>
+
+          <section class="game" id="game">
+            <div class="game-head">
+              <h4 class="game-title">Mini juego de novios: atrapa 7 corazones</h4>
+              <p class="game-meta" id="gameMeta">Listo para comenzar</p>
+            </div>
+            <div class="game-area" id="gameArea"></div>
+            <button class="btn btn-start" id="gameBtn">Comenzar juego</button>
+            <p class="game-result" id="gameResult"></p>
+          </section>
+
+          <section class="constellation" id="constellation">
+            <h4 class="constellation-title">Constelacion de nosotros</h4>
+            <p class="constellation-copy">Toca las estrellas para revelar mensajes ocultos.</p>
+            <div class="star-map">
+              <svg class="star-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="18" y1="70" x2="35" y2="42"></line>
+                <line x1="35" y1="42" x2="54" y2="55"></line>
+                <line x1="54" y1="55" x2="72" y2="32"></line>
+                <line x1="72" y1="32" x2="84" y2="64"></line>
+              </svg>
+              <div class="const-name" id="constName" aria-hidden="true"><span>SANDY</span></div>
+              <button class="star-btn" data-star="1" style="left:18%;top:68%;" aria-label="Estrella 1"></button>
+              <button class="star-btn" data-star="2" style="left:35%;top:40%;" aria-label="Estrella 2"></button>
+              <button class="star-btn" data-star="3" style="left:54%;top:53%;" aria-label="Estrella 3"></button>
+              <button class="star-btn" data-star="4" style="left:72%;top:30%;" aria-label="Estrella 4"></button>
+              <button class="star-btn" data-star="5" style="left:84%;top:62%;" aria-label="Estrella 5"></button>
+            </div>
+            <p class="star-msg" id="starMsg"></p>
+          </section>
+
+          <section class="keylock" id="keylock">
+            <h4 class="key-title">Llave final</h4>
+            <p class="key-copy">Escribe el codigo secreto para desbloquear el ultimo mensaje.</p>
+            <div class="key-form">
+              <input class="key-input" id="secretInput" type="text" autocomplete="off" placeholder="Ingresa el codigo">
+              <button class="btn btn-start" id="unlockBtn">Desbloquear</button>
+            </div>
+            <p class="key-feedback" id="keyFeedback"></p>
+          </section>
+
+          <section class="secret-final" id="secretFinal">
+            <h4 class="constellation-title">Mensaje desbloqueado</h4>
+            <p class="star-msg" id="secretFinalText"></p>
+            <span class="stamp" id="secretStamp">Aprobado por Emmi</span>
+          </section>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="hero" id="hero">SANDY</div>
+
+  <audio id="music" preload="none" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2021/09/20/audio_884fe92c9e.mp3?filename=romantic-piano-11706.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    class RomanticPage {
+      constructor() {
+        this.intro = document.getElementById("intro");
+        this.card = document.getElementById("card");
+        this.startBtn = document.getElementById("startBtn");
+        this.question = document.getElementById("question");
+        this.subline = document.getElementById("subline");
+        this.yesBtn = document.getElementById("yesBtn");
+        this.noBtn = document.getElementById("noBtn");
+        this.actions = document.getElementById("actions");
+        this.prelude = document.getElementById("prelude");
+        this.planButtons = Array.from(document.querySelectorAll(".pill"));
+        this.letter = document.getElementById("letter");
+        this.envelope = document.getElementById("envelope");
+        this.envHearts = document.getElementById("envHearts");
+        this.paper = document.getElementById("paper");
+        this.finalText = document.getElementById("finalText");
+        this.game = document.getElementById("game");
+        this.gameArea = document.getElementById("gameArea");
+        this.gameBtn = document.getElementById("gameBtn");
+        this.gameMeta = document.getElementById("gameMeta");
+        this.gameResult = document.getElementById("gameResult");
+        this.constellation = document.getElementById("constellation");
+        this.starButtons = Array.from(document.querySelectorAll(".star-btn"));
+        this.starMsg = document.getElementById("starMsg");
+        this.constName = document.getElementById("constName");
+        this.keylock = document.getElementById("keylock");
+        this.secretInput = document.getElementById("secretInput");
+        this.unlockBtn = document.getElementById("unlockBtn");
+        this.keyFeedback = document.getElementById("keyFeedback");
+        this.secretFinal = document.getElementById("secretFinal");
+        this.secretFinalText = document.getElementById("secretFinalText");
+        this.secretStamp = document.getElementById("secretStamp");
+        this.hero = document.getElementById("hero");
+        this.music = document.getElementById("music");
+        this.orbA = document.getElementById("orbA");
+        this.orbB = document.getElementById("orbB");
+        this.days = document.getElementById("d");
+        this.hours = document.getElementById("h");
+        this.mins = document.getElementById("m");
+        this.secs = document.getElementById("s");
+        this.tz = document.getElementById("tz");
+
+        this.noMoves = 0;
+        this.maxNoMoves = 14;
+        this.accepted = false;
+        this.preludeOpen = false;
+        this.planSelected = "";
+        this.gameState = {
+          running: false,
+          score: 0,
+          target: 7,
+          timeLeft: 18,
+          spawnTimer: null,
+          countdownTimer: null
+        };
+        this.secretCode = "churrasquita";
+        this.starMessages = {
+          1: "Primer deseo: verte sonreir cada dia.",
+          2: "Segundo deseo: cuidarte siempre.",
+          3: "Tercer deseo: seguir eligiendonos.",
+          4: "Cuarto deseo: construir recuerdos hermosos.",
+          5: "Quinto deseo: amarte con todo mi corazon."
+        };
+        this.starsActivated = new Set();
+        this.audioContext = null;
+
+        this.init();
+      }
+
+      init() {
+        this.startBtn.addEventListener("click", () => this.start());
+        this.yesBtn.addEventListener("click", () => this.handleYesClick());
+        this.noBtn.addEventListener("pointerenter", () => this.evadeNo());
+        this.noBtn.addEventListener("touchstart", () => this.evadeNo(), { passive: true });
+        this.noBtn.addEventListener("click", (e) => {
+          if (!this.accepted) {
+            e.preventDefault();
+            this.evadeNo();
+          }
+        });
+        this.planButtons.forEach((btn) => {
+          btn.addEventListener("click", () => this.accept(btn.dataset.plan));
+        });
+        this.gameBtn.addEventListener("click", () => this.startCoupleGame());
+        this.starButtons.forEach((btn) => btn.addEventListener("click", () => this.onStarClick(btn)));
+        this.unlockBtn.addEventListener("click", () => this.trySecretCode());
+        this.secretInput.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") this.trySecretCode();
+        });
+
+        this.tz.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local";
+        this.updateCountdown();
+        setInterval(() => this.updateCountdown(), 1000);
+
+        this.setupParallax();
+        this.setupParticles();
+        this.setupConfetti();
+        this.setupLoveTrail();
+      }
+
+      start() {
+        if (this.card.classList.contains("show")) return;
+        this.intro.classList.add("hide");
+        this.card.classList.add("show");
+        this.typeText("Sandy, quieres ser mi San Valentin y dejarme amarte cada dia un poquito mas?");
+        this.fadeInMusic();
+      }
+
+      handleYesClick() {
+        if (this.accepted) return;
+        if (!this.preludeOpen) {
+          this.preludeOpen = true;
+          this.prelude.classList.add("show");
+          this.typeText("Antes del si final, elige nuestro primer plan romantico, Sandy.");
+          this.subline.textContent = "Esto ya parece magia, pero lo mejor apenas empieza.";
+          this.yesBtn.textContent = "Elige una opcion abajo";
+          this.yesBtn.style.transform = "none";
+          return;
+        }
+      }
+
+      typeText(text, speed = 30) {
+        this.question.textContent = "";
+        let i = 0;
+        const run = () => {
+          if (i >= text.length) return;
+          this.question.textContent += text.charAt(i);
+          i += 1;
+          setTimeout(run, speed);
+        };
+        run();
+      }
+
+      async fadeInMusic() {
+        try {
+          this.music.volume = 0;
+          await this.music.play();
+          let v = 0;
+          const fade = setInterval(() => {
+            v = Math.min(0.42, v + 0.02);
+            this.music.volume = v;
+            if (v >= 0.42) clearInterval(fade);
+          }, 100);
+        } catch (_err) {
+          // Browser may block autoplay.
+        }
+      }
+
+      getTargetDate() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const target = new Date(year, 1, 14, 0, 0, 0, 0);
+        return now > target ? new Date(year + 1, 1, 14, 0, 0, 0, 0) : target;
+      }
+
+      updateCountdown() {
+        const now = new Date();
+        const target = this.getTargetDate();
+        const diff = target - now;
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+
+        this.days.textContent = String(d).padStart(2, "0");
+        this.hours.textContent = String(h).padStart(2, "0");
+        this.mins.textContent = String(m).padStart(2, "0");
+        this.secs.textContent = String(s).padStart(2, "0");
+      }
+
+      evadeNo() {
+        if (this.accepted) return;
+
+        if (this.noMoves >= this.maxNoMoves) {
+          this.noBtn.style.opacity = "0";
+          this.noBtn.style.pointerEvents = "none";
+          return;
+        }
+
+        const area = this.actions.getBoundingClientRect();
+        const btn = this.noBtn.getBoundingClientRect();
+        const maxX = Math.max(0, area.width - btn.width - 8);
+        const maxY = Math.max(0, area.height - btn.height - 8);
+        const x = Math.random() * maxX;
+        const y = Math.random() * maxY;
+        this.noBtn.style.left = x + "px";
+        this.noBtn.style.top = y + "px";
+
+        this.noMoves += 1;
+        const scale = Math.min(1.65, 1 + this.noMoves * 0.045);
+        this.yesBtn.style.transform = "scale(" + scale.toFixed(2) + ")";
+      }
+
+      accept(plan) {
+        if (this.accepted || !this.preludeOpen) return;
+        this.accepted = true;
+        this.planSelected = plan || "noche inolvidable contigo";
+
+        const target = this.getTargetDate();
+        const dateText = target.toLocaleDateString("es-MX", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+
+        this.finalText.innerHTML =
+          "Desde que llegaste, todo se siente mas bonito, mas claro y mas verdadero.<br>" +
+          "Te prometo cuidar de nosotros, de tus sonrisas y de ese brillo tan unico que tienes.<br>" +
+          "Plan elegido por ti: <strong>" + this.planSelected + "</strong>.<br>" +
+          "Quiero tomarte de la mano este <strong>" + dateText + "</strong> y seguir construyendo contigo una historia que valga toda la vida.<br>" +
+          "Te amo, Sandy. Hoy, manana y siempre.";
+
+        this.letter.classList.add("show");
+        this.hero.classList.add("show");
+        this.noBtn.style.opacity = "0";
+        this.noBtn.style.pointerEvents = "none";
+        this.actions.style.pointerEvents = "none";
+        this.prelude.style.pointerEvents = "none";
+        this.game.classList.add("show");
+
+        this.launchConfetti();
+        setTimeout(() => {
+          this.letter.classList.add("open");
+          this.burstEnvelopeHearts();
+          this.paper.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 420);
+      }
+
+      setupParallax() {
+        let raf = null;
+        window.addEventListener("pointermove", (e) => {
+          if (raf) cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 22;
+            const y = (e.clientY / window.innerHeight - 0.5) * 22;
+            this.orbA.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+            this.orbB.style.transform = "translate3d(" + (-x * 1.08) + "px," + (-y * 1.08) + "px,0)";
+          });
+        });
+      }
+
+      setupParticles() {
+        const canvas = document.getElementById("particles");
+        const ctx = canvas.getContext("2d");
+        const dots = [];
+        const total = 95;
+
+        const resize = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        };
+
+        resize();
+        window.addEventListener("resize", resize);
+
+        for (let i = 0; i < total; i += 1) {
+          dots.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.8 + 0.3,
+            vy: Math.random() * 0.27 + 0.09,
+            vx: (Math.random() - 0.5) * 0.15,
+            a: Math.random() * 0.5 + 0.2
+          });
+        }
+
+        const draw = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const d of dots) {
+            d.x += d.vx;
+            d.y -= d.vy;
+            if (d.y < -3) d.y = canvas.height + 3;
+            if (d.x < -3) d.x = canvas.width + 3;
+            if (d.x > canvas.width + 3) d.x = -3;
+
+            ctx.beginPath();
+            ctx.fillStyle = "rgba(249,246,241," + d.a.toFixed(2) + ")";
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          requestAnimationFrame(draw);
+        };
+
+        draw();
+      }
+
+      setupConfetti() {
+        const canvas = document.getElementById("confetti");
+        const ctx = canvas.getContext("2d");
+        const hearts = [];
+        let active = false;
+        const colors = ["#ffd6e4", "#ff9ab6", "#f7c982", "#fff0d5", "#f4f7ff"];
+
+        const resize = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        };
+
+        resize();
+        window.addEventListener("resize", resize);
+
+        this.launchConfetti = () => {
+          active = true;
+          hearts.length = 0;
+          for (let i = 0; i < 180; i += 1) {
+            hearts.push({
+              x: canvas.width / 2,
+              y: canvas.height / 2,
+              vx: (Math.random() - 0.5) * 9,
+              vy: (Math.random() - 0.7) * 10,
+              s: Math.random() * 6 + 3,
+              r: Math.random() * Math.PI,
+              vr: (Math.random() - 0.5) * 0.28,
+              c: colors[Math.floor(Math.random() * colors.length)],
+              life: Math.random() * 84 + 64
+            });
+          }
+        };
+
+        const drawHeart = (x, y, s, c, r) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(r);
+          ctx.scale(s / 18, s / 18);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(0, -3, -8, -9, -12, -2);
+          ctx.bezierCurveTo(-16, 5, -9, 12, 0, 18);
+          ctx.bezierCurveTo(9, 12, 16, 5, 12, -2);
+          ctx.bezierCurveTo(8, -9, 0, -3, 0, 0);
+          ctx.closePath();
+          ctx.fillStyle = c;
+          ctx.fill();
+          ctx.restore();
+        };
+
+        const animate = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (active) {
+            let alive = 0;
+            for (const h of hearts) {
+              if (h.life <= 0) continue;
+              h.life -= 1;
+              alive += 1;
+              h.vy += 0.09;
+              h.x += h.vx;
+              h.y += h.vy;
+              h.r += h.vr;
+              drawHeart(h.x, h.y, h.s, h.c, h.r);
+            }
+            if (alive === 0) active = false;
+          }
+          requestAnimationFrame(animate);
+        };
+
+        animate();
+      }
+
+      setupLoveTrail() {
+        let lastSpawn = 0;
+        window.addEventListener("pointermove", (e) => {
+          const now = performance.now();
+          if (now - lastSpawn < 65) return;
+          lastSpawn = now;
+
+          const heart = document.createElement("span");
+          heart.className = "trail-heart";
+          heart.textContent = Math.random() > 0.5 ? "❤" : "✦";
+          heart.style.left = e.clientX + "px";
+          heart.style.top = e.clientY + "px";
+          document.body.appendChild(heart);
+          setTimeout(() => heart.remove(), 900);
+        });
+      }
+
+      startCoupleGame() {
+        if (this.gameState.running) return;
+        this.clearGameTimers();
+        this.clearGameHearts();
+
+        this.gameState.running = true;
+        this.gameState.score = 0;
+        this.gameState.timeLeft = 18;
+        this.gameBtn.textContent = "Jugando...";
+        this.gameBtn.disabled = true;
+        this.gameResult.textContent = "Atrapa 7 corazones antes de que termine el tiempo.";
+        this.updateGameMeta();
+
+        this.spawnHeart();
+        this.gameState.spawnTimer = setInterval(() => this.spawnHeart(), 700);
+        this.gameState.countdownTimer = setInterval(() => {
+          this.gameState.timeLeft -= 1;
+          this.updateGameMeta();
+          if (this.gameState.timeLeft <= 0) this.finishCoupleGame(false);
+        }, 1000);
+      }
+
+      updateGameMeta() {
+        this.gameMeta.textContent = "Corazones: " + this.gameState.score + "/" + this.gameState.target +
+          " • Tiempo: " + this.gameState.timeLeft + "s";
+      }
+
+      spawnHeart() {
+        if (!this.gameState.running) return;
+        const rect = this.gameArea.getBoundingClientRect();
+        const heart = document.createElement("button");
+        heart.className = "tap-heart";
+        heart.type = "button";
+        heart.textContent = "❤";
+        heart.style.left = Math.max(6, Math.random() * (rect.width - 38)) + "px";
+        heart.style.top = Math.max(6, Math.random() * (rect.height - 38)) + "px";
+
+        const removeHeart = () => {
+          if (heart.parentNode) heart.remove();
+        };
+
+        heart.addEventListener("click", () => {
+          if (!this.gameState.running) return;
+          this.gameState.score += 1;
+          this.updateGameMeta();
+          removeHeart();
+          if (this.gameState.score >= this.gameState.target) {
+            this.finishCoupleGame(true);
+          }
+        });
+
+        this.gameArea.appendChild(heart);
+        setTimeout(removeHeart, 1200);
+      }
+
+      finishCoupleGame(won) {
+        this.gameState.running = false;
+        this.clearGameTimers();
+        this.clearGameHearts();
+        this.gameBtn.disabled = false;
+        this.gameBtn.textContent = won ? "Jugar otra vez" : "Reintentar";
+        if (won) {
+          this.gameResult.innerHTML = "Ganaste, mi amor. Premio desbloqueado: <strong>1000 besos de Emmi para Sandy</strong>.";
+          this.launchConfetti();
+          this.revealPostGameModules();
+        } else {
+          this.gameResult.textContent = "Casi, amor. Intentalo otra vez y te llevo doble postre en nuestra cita.";
+        }
+      }
+
+      clearGameTimers() {
+        if (this.gameState.spawnTimer) clearInterval(this.gameState.spawnTimer);
+        if (this.gameState.countdownTimer) clearInterval(this.gameState.countdownTimer);
+        this.gameState.spawnTimer = null;
+        this.gameState.countdownTimer = null;
+      }
+
+      clearGameHearts() {
+        this.gameArea.querySelectorAll(".tap-heart").forEach((node) => node.remove());
+      }
+
+      revealPostGameModules() {
+        this.constellation.classList.add("show");
+        this.keylock.classList.add("show");
+        this.starMsg.textContent = "Activa todas las estrellas y luego usa la llave final.";
+      }
+
+      onStarClick(button) {
+        const id = Number(button.dataset.star);
+        button.classList.add("on");
+        this.starsActivated.add(id);
+        this.starMsg.textContent = this.starMessages[id] || "";
+        this.playSoftClick(680);
+        if (this.starsActivated.size === this.starButtons.length) {
+          this.starMsg.textContent = "Constelacion completa. Ahora usa la llave final para desbloquear el cierre.";
+          this.constName.classList.add("show");
+          this.launchConfetti();
+          this.playSoftClick(840);
+        }
+      }
+
+      trySecretCode() {
+        const raw = (this.secretInput.value || "").trim().toLowerCase();
+        if (!raw) {
+          this.keyFeedback.textContent = "Ingresa el codigo secreto.";
+          return;
+        }
+        if (raw !== this.secretCode) {
+          this.keyFeedback.textContent = "Codigo incorrecto. Pista: es un apodo especial.";
+          return;
+        }
+        this.keyFeedback.textContent = "Codigo correcto. Mensaje final desbloqueado.";
+        this.unlockSecretFinal();
+      }
+
+      unlockSecretFinal() {
+        this.secretFinal.classList.add("show");
+        this.secretStamp.classList.remove("show");
+        this.typeInto(
+          this.secretFinalText,
+          "Mi codigo favorito siempre vas a ser tu. Gracias por hacer que todo tenga sentido, Sandy. Con amor, Emmi.",
+          24
+        );
+        this.launchConfetti();
+        this.playSealSound();
+        setTimeout(() => this.secretStamp.classList.add("show"), 220);
+        this.secretFinal.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      typeInto(target, text, speed = 28) {
+        if (!target) return;
+        target.textContent = "";
+        let i = 0;
+        const loop = () => {
+          if (i >= text.length) return;
+          target.textContent += text.charAt(i);
+          i += 1;
+          setTimeout(loop, speed);
+        };
+        loop();
+      }
+
+      burstEnvelopeHearts() {
+        if (!this.envHearts) return;
+        this.envHearts.innerHTML = "";
+        for (let i = 0; i < 18; i += 1) {
+          const heart = document.createElement("span");
+          heart.className = "env-heart";
+          heart.textContent = Math.random() > 0.3 ? "❤" : "✦";
+          heart.style.setProperty("--dx", (Math.random() * 220 - 110).toFixed(0) + "px");
+          heart.style.setProperty("--dy", (Math.random() * 120 + 90).toFixed(0) + "px");
+          heart.style.animationDelay = (Math.random() * 220).toFixed(0) + "ms";
+          heart.style.fontSize = (12 + Math.random() * 14).toFixed(0) + "px";
+          this.envHearts.appendChild(heart);
+          setTimeout(() => heart.remove(), 1500);
+        }
+      }
+
+      getAudioContext() {
+        if (!this.audioContext) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          this.audioContext = new Ctx();
+        }
+        if (this.audioContext.state === "suspended") {
+          this.audioContext.resume();
+        }
+        return this.audioContext;
+      }
+
+      playSoftClick(freq = 700) {
+        const ctx = this.getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 0.72), now + 0.06);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.04, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      playSealSound() {
+        const ctx = this.getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(420, now);
+        osc1.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+        gain1.gain.setValueAtTime(0.0001, now);
+        gain1.gain.exponentialRampToValueAtTime(0.05, now + 0.02);
+        gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+        osc1.connect(gain1).connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.22);
+
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(640, now + 0.02);
+        gain2.gain.setValueAtTime(0.0001, now + 0.02);
+        gain2.gain.exponentialRampToValueAtTime(0.03, now + 0.05);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        osc2.connect(gain2).connect(ctx.destination);
+        osc2.start(now + 0.02);
+        osc2.stop(now + 0.2);
+      }
+    }
+
+    new RomanticPage();
+  </script>
+</body>
+</html>
